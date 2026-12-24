@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">About</h1>
+<p>This application predicts whether a student is likely to <b>Pass</b>, <b>Fail</b> or <b>Need Improvement</b> from attendance, internal marks, assignment completion, daily study hours and previous semester marks. The student's name is not used by the model.</p>
+<p>Model: logistic regression (scikit-learn). Test accuracy: {{ '%.1f' % (accuracy * 100) }}%.</p>
+<div class="alert alert-warning">The model was trained on synthetic data, so the accuracy only shows how well it learned the generating rule. It says nothing about real students. Do not use it for real academic decisions.</div>
+<p>Built with Flask, Bootstrap and SQLite.</p>
+{% endblock %}

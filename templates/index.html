@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Students ({{ total }})</h1>
+  <a class="btn btn-primary" href="{{ url_for('add_student') }}">Add student</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by name or roll number"></div>
+  <div class="col-md-3">
+    <select class="form-select" name="category">
+      <option value="">All predictions</option>
+      {% for c in categories %}<option {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button class="btn btn-outline-primary">Search</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Reset</a>
+  </div>
+</form>
+
+<div class="table-responsive bg-white border rounded">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Roll No</th><th>Name</th><th>Attendance %</th><th>Internal</th><th>Assignments %</th><th>Study h</th><th>Previous</th><th>Prediction</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+      <tr>
+        <td>{{ s.roll_no }}</td><td>{{ s.name }}</td>
+        <td>{{ '%g' % s.attendance }}</td><td>{{ '%g' % s.internal_marks }}</td>
+        <td>{{ '%g' % s.assignment_completion }}</td><td>{{ '%g' % s.study_hours }}</td>
+        <td>{{ '%g' % s.previous_marks }}</td>
+        <td><span class="badge text-bg-{{ {'Pass':'success','Fail':'danger'}.get(s.prediction, 'warning') }}">{{ s.prediction }}</span></td>
+        <td class="text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit_student', student_id=s.id) }}">Edit</a>
+          <form class="d-inline" method="post" action="{{ url_for('delete_student', student_id=s.id) }}" onsubmit="return confirm('Delete this record?')">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="9" class="text-center text-muted py-4">No students found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pages > 1 %}
+<nav class="mt-3">
+  <ul class="pagination flex-wrap">
+    <li class="page-item {% if page == 1 %}disabled{% endif %}"><a class="page-link" href="{{ url_for('index', q=q, category=category, page=page-1) }}">Previous</a></li>
+    {% for p in range(1, pages + 1) %}
+      <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="{{ url_for('index', q=q, category=category, page=p) }}">{{ p }}</a></li>
+    {% endfor %}
+    <li class="page-item {% if page == pages %}disabled{% endif %}"><a class="page-link" href="{{ url_for('index', q=q, category=category, page=page+1) }}">Next</a></li>
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

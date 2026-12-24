@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Chatbot</h1>
+<div id="log" class="bg-white border rounded p-3 mb-3 overflow-auto" style="height: 55vh" aria-live="polite">
+  <div class="text-muted">Try: "How can I improve my attendance?" or "Why was R001 predicted to fail?"</div>
+</div>
+<form id="chat" class="input-group">
+  <input id="message" class="form-control" maxlength="300" placeholder="Type your question" autocomplete="off" required>
+  <button class="btn btn-primary">Send</button>
+</form>
+<script>
+const log = document.getElementById("log");
+const box = document.getElementById("message");
+function show(text, mine) {
+  const row = document.createElement("div");
+  row.className = "d-flex my-2 " + (mine ? "justify-content-end" : "");
+  const bubble = document.createElement("div");
+  bubble.className = "rounded p-2 " + (mine ? "bg-primary text-white" : "bg-body-secondary");
+  bubble.style.whiteSpace = "pre-wrap";
+  bubble.textContent = text;   // textContent prevents HTML injection
+  row.appendChild(bubble);
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+}
+document.getElementById("chat").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = box.value.trim();
+  if (!message) return;
+  show(message, true);
+  box.value = "";
+  try {
+    const response = await fetch("{{ url_for('chat') }}", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-CSRF-Token": "{{ csrf_token() }}"},
+      body: JSON.stringify({message})
+    });
+    show((await response.json()).reply, false);
+  } catch {
+    show("Something went wrong. Reload the page and try again.", false);
+  }
+});
+</script>
+{% endblock %}

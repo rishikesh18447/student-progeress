@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+{% for e in errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
+<form method="post" class="row g-3 bg-white border rounded p-3">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="col-md-4"><label class="form-label" for="roll_no">Roll number</label>
+    <input class="form-control" id="roll_no" name="roll_no" maxlength="20" required value="{{ data['roll_no'] }}"></div>
+  <div class="col-md-8"><label class="form-label" for="name">Student name</label>
+    <input class="form-control" id="name" name="name" maxlength="80" required value="{{ data['name'] }}"></div>
+  {% for field, label, top in [('attendance','Attendance percentage',100), ('internal_marks','Internal marks (out of 100)',100), ('assignment_completion','Assignment completion %',100), ('study_hours','Study hours per day',16), ('previous_marks','Previous semester marks (%)',100)] %}
+  <div class="col-md-4"><label class="form-label" for="{{ field }}">{{ label }}</label>
+    <input class="form-control" type="number" step="any" min="0" max="{{ top }}" id="{{ field }}" name="{{ field }}" required value="{{ data[field] }}"></div>
+  {% endfor %}
+  <div class="col-12">
+    <button class="btn btn-primary">Save and predict</button>
+    <a class="btn btn-link" href="{{ url_for('index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

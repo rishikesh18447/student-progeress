@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Dashboard</h1>
+{% set colors = {'Pass':'success', 'Needs Improvement':'warning', 'Fail':'danger'} %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="h2">{{ total }}</div>Total students</div></div></div>
+  {% for s in stats %}
+  <div class="col-6 col-md-3"><a class="card text-center text-decoration-none border-{{ colors[s.label] }}" href="{{ url_for('index', category=s.label) }}">
+    <div class="card-body"><div class="h2">{{ s.count }}</div>{{ s.label }} ({{ s.percent }}%)</div></a></div>
+  {% endfor %}
+</div>
+
+<h2 class="h5">Distribution</h2>
+<div class="bg-white border rounded p-3 mb-4">
+  {% for s in stats %}
+  <div class="mb-2">{{ s.label }}
+    <div class="progress" role="progressbar" aria-label="{{ s.label }}" aria-valuenow="{{ s.percent }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar bg-{{ colors[s.label] }}" style="width: {{ s.percent }}%"></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<h2 class="h5">Average inputs by category</h2>
+<div class="table-responsive bg-white border rounded">
+  <table class="table mb-0">
+    <thead><tr><th>Category</th><th>Attendance %</th><th>Internal</th><th>Assignments %</th><th>Study h</th><th>Previous</th></tr></thead>
+    <tbody>
+    {% for a in averages %}
+      <tr><td>{{ a.prediction }}</td><td>{{ a.attendance }}</td><td>{{ a.internal_marks }}</td><td>{{ a.assignment_completion }}</td><td>{{ a.study_hours }}</td><td>{{ a.previous_marks }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
